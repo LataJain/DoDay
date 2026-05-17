@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoDay — Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--surface:#111118;--border:#222230;--accent:#f5a623;--accent2:#e8533a;
+    --green:#4ade80;--text:#e8e8f0;--muted:#6b6b85;--purple:#a78bfa;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;
+    border-bottom:1px solid var(--border);position:sticky;top:0;
+    background:rgba(10,10,15,0.9);backdrop-filter:blur(12px);z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .nav-links{display:flex;gap:4px;}
+  .nav-links a{text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:8px;
+    font-size:0.88rem;font-weight:500;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--text);background:var(--surface);}
+  .nav-links a.active{color:var(--accent);}
+  .nav-right{display:flex;align-items:center;gap:10px;}
+  .nav-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:1.1rem;text-decoration:none;border:2px solid transparent;transition:border-color 0.2s;}
+  .nav-avatar:hover{border-color:var(--accent);}
+
+  .main{max-width:820px;margin:0 auto;padding:40px 24px;}
+  .page-header{margin-bottom:32px;}
+  .page-title{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:4px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+  /* MY RANK BANNER */
+  .rank-banner{background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.25);
+    border-radius:12px;padding:14px 20px;margin-bottom:28px;
+    display:flex;align-items:center;justify-content:space-between;}
+  .rank-banner-left{font-size:0.88rem;color:var(--muted);}
+  .rank-banner-left span{color:var(--accent);font-weight:600;}
+  .share-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;
+    background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    color:var(--muted);font-size:0.82rem;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+  .share-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* PODIUM */
+  .podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-bottom:36px;}
+  .podium-item{display:flex;flex-direction:column;align-items:center;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;padding:18px 22px 22px;min-width:150px;
+    transition:transform 0.2s;text-decoration:none;color:inherit;}
+  .podium-item:hover{transform:translateY(-4px);}
+  .podium-item.first{border-color:rgba(255,215,0,0.35);background:rgba(255,215,0,0.04);
+    min-width:170px;padding-top:24px;}
+  .podium-item.second{border-color:rgba(192,192,192,0.2);}
+  .podium-item.third{border-color:rgba(205,127,50,0.2);}
+  .pod-medal{font-size:1.8rem;margin-bottom:8px;line-height:1;}
+  .first .pod-medal{font-size:2.2rem;}
+  .pod-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:1.4rem;margin-bottom:8px;}
+  .pod-name{font-weight:600;font-size:0.9rem;text-align:center;margin-bottom:4px;}
+  .pod-pts{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .pod-sub{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+
+  /* TABLE */
+  .board{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .board-head{display:grid;grid-template-columns:56px 1fr 130px 110px 110px;
+    padding:12px 22px;font-size:0.72rem;color:var(--muted);text-transform:uppercase;
+    letter-spacing:1px;border-bottom:1px solid var(--border);}
+  .board-row{display:grid;grid-template-columns:56px 1fr 130px 110px 110px;
+    padding:14px 22px;align-items:center;border-bottom:1px solid rgba(34,34,48,0.5);
+    transition:background 0.15s;text-decoration:none;color:inherit;cursor:pointer;}
+  .board-row:last-child{border-bottom:none;}
+  .board-row:hover{background:rgba(255,255,255,0.025);}
+  .board-row.is-me{background:rgba(245,166,35,0.06);border-left:3px solid var(--accent);}
+  .rank-col{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;color:var(--muted);}
+  .rank-col.top{color:var(--accent);}
+  .user-col{display:flex;align-items:center;gap:10px;}
+  .row-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:1rem;flex-shrink:0;}
+  .row-name{font-weight:500;font-size:0.92rem;}
+  .you-tag{font-size:0.68rem;background:rgba(245,166,35,0.15);color:var(--accent);
+    padding:2px 7px;border-radius:20px;margin-left:7px;font-weight:600;}
+  .pts-col{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .streak-col{font-size:0.88rem;color:var(--green);}
+  .habits-col{font-size:0.88rem;color:var(--muted);}
+
+  .toast{position:fixed;bottom:26px;right:26px;background:var(--surface);
+    border:1px solid rgba(74,222,128,0.4);border-radius:12px;padding:13px 18px;
+    font-size:0.86rem;z-index:400;transform:translateY(100px);opacity:0;transition:all 0.3s;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast-title{font-weight:600;color:var(--green);margin-bottom:2px;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">DoDay</div>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/badges">Badges</a>
+    <a href="/leaderboard" class="active">Leaderboard</a>
+  </div>
+  <div class="nav-right">
+    <a href="/u/{{ username }}" class="nav-avatar" style="background:var(--surface);border-color:var(--border);">👤</a>
+    <a href="/logout" style="color:var(--muted);text-decoration:none;font-size:0.82rem;">Sign out</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <div class="page-title">Leaderboard</div>
+  </div>
+
+  {% if my_rank %}
+  <div class="rank-banner">
+    <div class="rank-banner-left">You are ranked <span>#{{ my_rank }}</span> globally</div>
+    <button class="share-btn" onclick="copyProfile()">🔗 Share my profile</button>
+  </div>
+  {% endif %}
+
+  {% if board|length >= 3 %}
+  <div class="podium">
+    <a href="/u/{{ board[1].username }}" class="podium-item second">
+      <div class="pod-medal">🥈</div>
+      <div class="pod-avatar" style="background-color:{{ board[1].avatar_color or '#f5a623' }}">
+        {{ board[1].avatar_emoji or board[1].username[0].upper() }}
+      </div>
+      <div class="pod-name">{{ board[1].username }}</div>
+      <div class="pod-pts">{{ board[1].total_points }}</div>
+      <div class="pod-sub">points</div>
+    </a>
+    <a href="/u/{{ board[0].username }}" class="podium-item first">
+      <div class="pod-medal">🏆</div>
+      <div class="pod-avatar" style="background-color:{{ board[0].avatar_color or '#f5a623' }}">
+        {{ board[0].avatar_emoji or board[0].username[0].upper() }}
+      </div>
+      <div class="pod-name">{{ board[0].username }}</div>
+      <div class="pod-pts">{{ board[0].total_points }}</div>
+      <div class="pod-sub">points</div>
+    </a>
+    <a href="/u/{{ board[2].username }}" class="podium-item third">
+      <div class="pod-medal">🥉</div>
+      <div class="pod-avatar" style="background-color:{{ board[2].avatar_color or '#f5a623' }}">
+        {{ board[2].avatar_emoji or board[2].username[0].upper() }}
+      </div>
+      <div class="pod-name">{{ board[2].username }}</div>
+      <div class="pod-pts">{{ board[2].total_points }}</div>
+      <div class="pod-sub">points</div>
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="board">
+    <div class="board-head">
+      <div>Rank</div><div>Player</div><div>Points</div><div>Best Streak</div><div>Habits</div>
+    </div>
+    {% for row in board %}
+    <a href="/u/{{ row.username }}" class="board-row {% if row.username == username %}is-me{% endif %}">
+      <div class="rank-col {% if loop.index <= 3 %}top{% endif %}">
+        {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+      </div>
+      <div class="user-col">
+        <div class="row-avatar" style="background-color:{{ row.avatar_color or '#2a2a3a' }}">
+          {{ row.avatar_emoji or row.username[0].upper() }}
+        </div>
+        <div class="row-name">
+          {{ row.username }}
+          {% if row.username == username %}<span class="you-tag">YOU</span>{% endif %}
+        </div>
+      </div>
+      <div class="pts-col">{{ row.total_points }}</div>
+      <div class="streak-col">🔥 {{ row.best_streak or 0 }}d</div>
+      <div class="habits-col">{{ row.habit_count or 0 }} habits</div>
+    </a>
+    {% endfor %}
+    {% if not board %}
+    <div style="text-align:center;padding:40px;color:var(--muted)">No players yet.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-title">Copied!</div><div>Profile link copied to clipboard</div></div>
+
+<script>
+function copyProfile() {
+  const url = window.location.origin + '/u/{{ username }}';
+  navigator.clipboard.writeText(url).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  });
+}
+</script>
+</body>
+</html>

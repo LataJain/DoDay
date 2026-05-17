@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoDay — Managing {{ data.user.username }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--surface:#111118;--surface2:#16161f;--border:#222230;
+    --accent:#f5a623;--accent2:#e8533a;--text:#e8e8f0;--muted:#6b6b85;
+    --red:#f87171;--green:#4ade80;--purple:#a78bfa;--blue:#60a5fa;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;
+    border-bottom:1px solid var(--border);background:rgba(10,10,15,0.92);
+    backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .nav-right{display:flex;gap:10px;}
+  .nav-link{text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:8px;
+    font-size:0.88rem;border:1px solid var(--border);transition:all 0.2s;}
+  .nav-link:hover{color:var(--text);border-color:var(--muted);}
+
+  .main{max-width:980px;margin:0 auto;padding:36px 24px;}
+
+  /* PROFILE HEADER */
+  .user-header{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:28px;margin-bottom:24px;display:flex;align-items:center;gap:24px;}
+  .big-av{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:2.4rem;flex-shrink:0;border:3px solid var(--border);}
+  .user-info{flex:1;}
+  .user-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:4px;}
+  .user-meta{font-size:0.82rem;color:var(--muted);}
+  .user-stat-row{display:flex;gap:24px;margin-top:12px;}
+  .ustat{text-align:center;}
+  .ustat-val{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--accent);}
+  .ustat-label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .grid-wide{grid-column:1/-1;}
+
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .section-head{display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;border-bottom:1px solid var(--border);}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;}
+  .section-body{padding:18px 20px;}
+
+  /* FORM ELEMENTS */
+  .field-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+  .field-row:last-child{margin-bottom:0;}
+  .flabel{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+    margin-bottom:7px;display:block;}
+  .finput{flex:1;padding:10px 13px;background:var(--bg);border:1px solid var(--border);
+    border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.92rem;
+    outline:none;transition:border-color 0.2s;}
+  .finput:focus{border-color:var(--accent);}
+  .btn-save{padding:10px 18px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;border-radius:9px;color:#fff;font-family:'Bebas Neue',sans-serif;
+    font-size:0.95rem;letter-spacing:1px;cursor:pointer;white-space:nowrap;}
+  .btn-save:hover{opacity:0.9;}
+  .btn-sm{padding:7px 12px;border:none;border-radius:7px;font-family:'DM Sans',sans-serif;
+    font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+  .btn-green{background:rgba(74,222,128,0.15);color:var(--green);border:1px solid rgba(74,222,128,0.3);}
+  .btn-green:hover{background:rgba(74,222,128,0.25);}
+  .btn-red{background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.3);}
+  .btn-red:hover{background:rgba(248,113,113,0.25);}
+  .btn-purple{background:rgba(167,139,250,0.15);color:var(--purple);border:1px solid rgba(167,139,250,0.3);}
+  .btn-purple:hover{background:rgba(167,139,250,0.25);}
+
+  /* AVATAR PICKER */
+  .emoji-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:12px;}
+  .emoji-opt{width:100%;aspect-ratio:1;border-radius:7px;border:2px solid transparent;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    font-size:1.2rem;background:var(--surface2);transition:all 0.15s;}
+  .emoji-opt:hover{border-color:var(--muted);}
+  .emoji-opt.sel{border-color:var(--accent);}
+  .color-grid{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+  .color-opt{width:28px;height:28px;border-radius:50%;cursor:pointer;
+    border:3px solid transparent;transition:all 0.15s;}
+  .color-opt:hover{transform:scale(1.15);}
+  .color-opt.sel{border-color:var(--text);}
+  .av-preview{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:1.6rem;margin-bottom:12px;}
+
+  /* HABITS LIST */
+  .habit-row{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 0;border-bottom:1px solid rgba(34,34,48,0.5);}
+  .habit-row:last-child{border-bottom:none;}
+  .habit-name-txt{font-size:0.9rem;font-weight:500;}
+  .habit-meta-txt{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+  .habit-streak-txt{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--accent);margin-right:10px;}
+
+  /* ADD HABIT ROW */
+  .add-habit-row{display:flex;gap:8px;margin-top:14px;padding-top:14px;
+    border-top:1px solid var(--border);}
+  .type-toggle{display:flex;gap:6px;}
+  .type-opt{padding:8px 12px;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg);color:var(--muted);font-size:0.82rem;cursor:pointer;transition:all 0.2s;}
+  .type-opt.sel-build{border-color:var(--green);color:var(--green);}
+  .type-opt.sel-remove{border-color:var(--accent2);color:var(--accent2);}
+
+  /* BADGES */
+  .badges-earned{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .badge-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;
+    background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.2);
+    border-radius:8px;font-size:0.8rem;}
+  .badge-chip-icon{font-size:1rem;}
+  .badge-chip-name{font-weight:500;}
+  .badge-chip-del{margin-left:4px;cursor:pointer;color:var(--muted);font-size:0.75rem;
+    transition:color 0.2s;}
+  .badge-chip-del:hover{color:var(--red);}
+  .badges-available{display:flex;flex-wrap:wrap;gap:6px;}
+  .badge-avail-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;
+    background:var(--bg);border:1px solid var(--border);border-radius:7px;
+    font-size:0.78rem;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+  .badge-avail-btn:hover{border-color:var(--purple);color:var(--purple);}
+  .badge-avail-btn.already{opacity:0.3;cursor:not-allowed;}
+
+  /* POINTS */
+  .pts-display{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--accent);margin-bottom:12px;}
+
+  /* DANGER */
+  .danger-section{background:rgba(248,113,113,0.05);border:1px solid rgba(248,113,113,0.2);border-radius:16px;padding:20px;}
+  .danger-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;color:var(--red);margin-bottom:6px;}
+  .danger-desc{font-size:0.82rem;color:var(--muted);margin-bottom:14px;}
+
+  /* CONFIRM OVERLAY */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;z-index:200;
+    opacity:0;pointer-events:none;transition:opacity 0.2s;}
+  .overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:2px solid rgba(248,113,113,0.4);
+    border-radius:20px;padding:32px;width:360px;text-align:center;}
+  .modal-icon{font-size:2.8rem;margin-bottom:10px;}
+  .modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--red);margin-bottom:8px;}
+  .modal-sub{font-size:0.85rem;color:var(--muted);margin-bottom:22px;}
+  .modal-btns{display:flex;gap:10px;}
+  .btn-cancel{flex:1;padding:11px;background:var(--bg);border:1px solid var(--border);
+    border-radius:10px;color:var(--muted);font-family:'DM Sans',sans-serif;cursor:pointer;}
+  .btn-confirm{flex:1;padding:11px;background:linear-gradient(135deg,#ef4444,#b91c1c);
+    border:none;border-radius:10px;color:#fff;font-family:'Bebas Neue',sans-serif;
+    font-size:0.95rem;letter-spacing:1px;cursor:pointer;}
+
+  .toast{position:fixed;bottom:26px;right:26px;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;padding:13px 18px;
+    font-size:0.86rem;z-index:400;transform:translateY(100px);opacity:0;transition:all 0.3s;min-width:220px;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast-title{font-weight:600;margin-bottom:2px;}
+  .toast.s .toast-title{color:var(--green);}
+  .toast.e .toast-title{color:var(--red);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">DoDay</div>
+  <div class="nav-right">
+    <a href="/admin" class="nav-link">← Admin Panel</a>
+    <a href="/logout" class="nav-link">Sign out</a>
+  </div>
+</nav>
+
+<div class="main">
+  <!-- USER HEADER -->
+  <div class="user-header">
+    <div class="big-av" id="headerAv" style="background-color:{{ data.user.avatar_color or '#f5a623' }}">
+      {{ data.user.avatar_emoji or '😊' }}
+    </div>
+    <div class="user-info">
+      <div class="user-title">{{ data.user.username }}</div>
+      <div class="user-meta">ID: {{ data.user.id }} · Joined {{ data.user.created_at[:10] }} · Rank #{{ data.rank }}</div>
+      <div class="user-stat-row">
+        <div class="ustat"><div class="ustat-val">{{ data.user.total_points }}</div><div class="ustat-label">Points</div></div>
+        <div class="ustat"><div class="ustat-val">{{ data.habits|length }}</div><div class="ustat-label">Habits</div></div>
+        <div class="ustat"><div class="ustat-val">{{ data.badges|length }}</div><div class="ustat-label">Badges</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- CHANGE USERNAME -->
+    <div class="section">
+      <div class="section-head"><div class="section-title">Username</div></div>
+      <div class="section-body">
+        <label class="flabel">New Username</label>
+        <div class="field-row">
+          <input class="finput" id="newUsername" type="text" value="{{ data.user.username }}">
+          <button class="btn-save" onclick="changeUsername()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POINTS -->
+    <div class="section">
+      <div class="section-head"><div class="section-title">Points</div></div>
+      <div class="section-body">
+        <div class="pts-display" id="ptsDisplay">{{ data.user.total_points }}</div>
+        <label class="flabel">Set Points To</label>
+        <div class="field-row">
+          <input class="finput" id="newPoints" type="number" min="0" value="{{ data.user.total_points }}">
+          <button class="btn-save" onclick="setPoints()">Set</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVATAR -->
+    <div class="section">
+      <div class="section-head"><div class="section-title">Avatar</div></div>
+      <div class="section-body">
+        <div class="av-preview" id="avPreview" style="background-color:{{ data.user.avatar_color or '#f5a623' }}">
+          {{ data.user.avatar_emoji or '😊' }}
+        </div>
+        <label class="flabel">Emoji</label>
+        <div class="emoji-grid" id="emojiGrid"></div>
+        <label class="flabel">Color</label>
+        <div class="color-grid" id="colorGrid"></div>
+        <button class="btn-save" style="width:100%" onclick="saveAvatar()">Save Avatar</button>
+      </div>
+    </div>
+
+    <!-- BADGES -->
+    <div class="section">
+      <div class="section-head"><div class="section-title">Badges</div></div>
+      <div class="section-body">
+        <label class="flabel">Earned</label>
+        <div class="badges-earned" id="earnedBadges">
+          {% if data.badges %}
+            {% for b in data.badges %}
+            <div class="badge-chip" id="bchip-{{ b.key }}">
+              <span class="badge-chip-icon">{{ b.icon }}</span>
+              <span class="badge-chip-name">{{ b.name }}</span>
+              <span class="badge-chip-del" onclick="revokeBadge('{{ b.key }}')">✕</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <span style="color:var(--muted);font-size:0.82rem">No badges yet</span>
+          {% endif %}
+        </div>
+        <label class="flabel">Give a Badge</label>
+        <div class="badges-available" id="availBadges">
+          {% set earned_keys = data.badges | map(attribute='key') | list %}
+          {% for key, b in data.all_badges.items() %}
+          <button class="badge-avail-btn {% if key in earned_keys %}already{% endif %}"
+                  id="avail-{{ key }}"
+                  onclick="giveBadge('{{ key }}','{{ b.icon }}','{{ b.name }}')"
+                  {% if key in earned_keys %}disabled{% endif %}>
+            {{ b.icon }} {{ b.name }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="section grid-wide">
+      <div class="section-head">
+        <div class="section-title">Habits ({{ data.habits|length }})</div>
+      </div>
+      <div class="section-body">
+        {% if data.habits %}
+          {% for h in data.habits %}
+          <div class="habit-row" id="hrow-{{ h.id }}">
+            <div>
+              <div class="habit-name-txt">{{ h.name }}</div>
+              <div class="habit-meta-txt">{{ '🌱 Build' if h.habit_type == 'build' else '🔥 Remove' }} · Created {{ h.created_at[:10] }}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="habit-streak-txt">🔥 {{ h.streak }}d</div>
+              <button class="btn-sm btn-red" onclick="deleteHabit({{ h.id }})">Delete</button>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px">No active habits.</p>
+        {% endif %}
+
+        <!-- ADD HABIT -->
+        <div class="add-habit-row">
+          <input class="finput" id="newHabitName" placeholder="New habit name..." style="flex:1">
+          <div class="type-toggle">
+            <button class="type-opt sel-build" id="htBuild" onclick="selHType('build')">🌱 Build</button>
+            <button class="type-opt" id="htRemove" onclick="selHType('remove')">🔥 Remove</button>
+          </div>
+          <button class="btn-save" onclick="addHabit()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DANGER ZONE -->
+    <div class="danger-section grid-wide">
+      <div class="danger-title">⚠ Danger Zone</div>
+      <div class="danger-desc">Permanently delete this user's account and all their data. This cannot be undone.</div>
+      <button class="btn-sm btn-red" style="padding:10px 20px;font-size:0.88rem" onclick="confirmDeleteUser()">
+        🗑 Delete {{ data.user.username }}'s Account
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="overlay" id="delOverlay">
+  <div class="modal">
+    <div class="modal-icon">🗑</div>
+    <div class="modal-title">Delete Account</div>
+    <div class="modal-sub">Delete {{ data.user.username }}? All habits, badges, check-ins and points will be permanently removed.</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="document.getElementById('delOverlay').classList.remove('open')">Cancel</button>
+      <button class="btn-confirm" onclick="doDeleteUser()">Delete Forever</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-title" id="tTitle"></div><div id="tMsg"></div></div>
+
+<script>
+const UID = {{ data.user.id }};
+const EMOJIS = {{ avatar_emojis | tojson }};
+const COLORS = {{ avatar_colors | tojson }};
+let curEmoji = {{ data.user.avatar_emoji | tojson }};
+let curColor = {{ data.user.avatar_color | tojson }};
+let selHabitType = 'build';
+
+// ── Avatar Picker ──
+function buildPicker() {
+  const eg = document.getElementById('emojiGrid');
+  eg.innerHTML = '';
+  EMOJIS.forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'emoji-opt' + (e===curEmoji?' sel':'');
+    d.textContent = e;
+    d.onclick = () => { curEmoji=e; document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); updateAvPreview(); };
+    eg.appendChild(d);
+  });
+  const cg = document.getElementById('colorGrid');
+  cg.innerHTML = '';
+  COLORS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-opt' + (c===curColor?' sel':'');
+    d.style.backgroundColor = c;
+    d.onclick = () => { curColor=c; document.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); updateAvPreview(); };
+    cg.appendChild(d);
+  });
+}
+function updateAvPreview() {
+  document.getElementById('avPreview').textContent = curEmoji;
+  document.getElementById('avPreview').style.backgroundColor = curColor;
+}
+buildPicker();
+
+async function saveAvatar() {
+  const r = await fetch(`/admin/api/user/${UID}/avatar`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({emoji:curEmoji,color:curColor})});
+  const d = await r.json();
+  if(d.success) {
+    document.getElementById('headerAv').textContent = curEmoji;
+    document.getElementById('headerAv').style.backgroundColor = curColor;
+    showToast('s','Avatar updated!','');
+  } else showToast('e','Error',d.error);
+}
+
+// ── Username ──
+async function changeUsername() {
+  const val = document.getElementById('newUsername').value.trim();
+  if(!val) return showToast('e','Error','Enter a username');
+  const r = await fetch(`/admin/api/user/${UID}/username`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:val})});
+  const d = await r.json();
+  if(d.success) showToast('s','Username updated!','');
+  else showToast('e','Error',d.error);
+}
+
+// ── Points ──
+async function setPoints() {
+  const pts = parseInt(document.getElementById('newPoints').value)||0;
+  const r = await fetch(`/admin/api/user/${UID}/points`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({points:pts})});
+  const d = await r.json();
+  if(d.success) { document.getElementById('ptsDisplay').textContent=pts; showToast('s','Points updated!',''); }
+  else showToast('e','Error',d.error);
+}
+
+// ── Habits ──
+function selHType(t) {
+  selHabitType = t;
+  document.getElementById('htBuild').className = 'type-opt'+(t==='build'?' sel-build':'');
+  document.getElementById('htRemove').className = 'type-opt'+(t==='remove'?' sel-remove':'');
+}
+async function addHabit() {
+  const name = document.getElementById('newHabitName').value.trim();
+  if(!name) return showToast('e','Error','Enter habit name');
+  const r = await fetch(`/admin/api/user/${UID}/habit`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, habit_type:selHabitType})});
+  const d = await r.json();
+  if(d.success) { showToast('s','Habit added!',''); setTimeout(()=>location.reload(),1000); }
+  else showToast('e','Error',d.error);
+}
+async function deleteHabit(hid) {
+  const r = await fetch(`/admin/api/habit/${hid}`, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success) { document.getElementById('hrow-'+hid)?.remove(); showToast('s','Habit deleted',''); }
+  else showToast('e','Error',d.error);
+}
+
+// ── Badges ──
+async function giveBadge(key, icon, name) {
+  const r = await fetch(`/admin/api/user/${UID}/badge`, {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({badge_key:key})});
+  const d = await r.json();
+  if(d.success) {
+    const btn = document.getElementById('avail-'+key);
+    if(btn){btn.classList.add('already');btn.disabled=true;}
+    const wrap = document.getElementById('earnedBadges');
+    const chip = document.createElement('div');
+    chip.className='badge-chip'; chip.id='bchip-'+key;
+    chip.innerHTML=`<span class="badge-chip-icon">${icon}</span><span class="badge-chip-name">${name}</span><span class="badge-chip-del" onclick="revokeBadge('${key}')">✕</span>`;
+    wrap.appendChild(chip);
+    showToast('s','Badge given!',name);
+  } else showToast('e','Error',d.error);
+}
+async function revokeBadge(key) {
+  const r = await fetch(`/admin/api/user/${UID}/badge/${key}`, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success) {
+    document.getElementById('bchip-'+key)?.remove();
+    const btn = document.getElementById('avail-'+key);
+    if(btn){btn.classList.remove('already');btn.disabled=false;}
+    showToast('s','Badge revoked','');
+  }
+}
+
+// ── Delete User ──
+function confirmDeleteUser() { document.getElementById('delOverlay').classList.add('open'); }
+async function doDeleteUser() {
+  const r = await fetch(`/admin/api/user/${UID}`, {method:'DELETE'});
+  const d = await r.json();
+  if(d.success) { showToast('s','User deleted','Redirecting...'); setTimeout(()=>window.location.href='/admin',1500); }
+  else showToast('e','Error',d.error);
+}
+
+function showToast(type,title,msg){
+  const t=document.getElementById('toast');
+  t.className=`toast ${type}`;
+  document.getElementById('tTitle').textContent=title;
+  document.getElementById('tMsg').textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>

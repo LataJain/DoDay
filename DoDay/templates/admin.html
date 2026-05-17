@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoDay — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--surface:#111118;--surface2:#16161f;--border:#222230;
+    --accent:#f5a623;--accent2:#e8533a;--text:#e8e8f0;--muted:#6b6b85;--red:#f87171;--green:#4ade80;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;
+    border-bottom:1px solid var(--border);background:rgba(10,10,15,0.92);
+    backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .nav-right{display:flex;gap:10px;align-items:center;}
+  .nav-link{text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:8px;
+    font-size:0.88rem;border:1px solid var(--border);transition:all 0.2s;}
+  .nav-link:hover{color:var(--text);border-color:var(--muted);}
+
+  .main{max-width:1100px;margin:0 auto;padding:36px 24px;}
+
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .page-title{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:3px;
+    background:linear-gradient(135deg,var(--accent2),var(--red));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .founder-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(248,113,113,0.1);
+    border:1px solid rgba(248,113,113,0.3);border-radius:20px;padding:5px 14px;
+    font-size:0.78rem;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:1px;}
+
+  /* STATS ROW */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+  .stat-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+  /* USER TABLE */
+  .table-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .table-head{display:grid;grid-template-columns:50px 1fr 100px 110px 90px 90px 120px;
+    padding:12px 20px;font-size:0.7rem;color:var(--muted);text-transform:uppercase;
+    letter-spacing:1px;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .table-row{display:grid;grid-template-columns:50px 1fr 100px 110px 90px 90px 120px;
+    padding:14px 20px;align-items:center;border-bottom:1px solid rgba(34,34,48,0.5);
+    transition:background 0.15s;}
+  .table-row:last-child{border-bottom:none;}
+  .table-row:hover{background:rgba(255,255,255,0.02);}
+  .rank-num{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--muted);}
+  .user-cell{display:flex;align-items:center;gap:10px;}
+  .u-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:1rem;flex-shrink:0;}
+  .u-name{font-weight:500;font-size:0.92rem;}
+  .u-joined{font-size:0.72rem;color:var(--muted);margin-top:1px;}
+  .pts-cell{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .pwd-cell{font-family:monospace;font-size:0.72rem;color:var(--muted);
+    max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    cursor:pointer;padding:3px 6px;background:var(--bg);border-radius:4px;}
+  .habits-cell{font-size:0.88rem;color:var(--muted);}
+  .badges-cell{font-size:0.88rem;color:var(--muted);}
+  .actions-cell{display:flex;gap:6px;}
+  .btn-manage{padding:6px 14px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.3);
+    border-radius:7px;color:var(--accent);font-size:0.78rem;font-weight:600;
+    cursor:pointer;text-decoration:none;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+  .btn-manage:hover{background:rgba(245,166,35,0.2);}
+  .btn-del{padding:6px 10px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);
+    border-radius:7px;color:var(--red);font-size:0.78rem;cursor:pointer;transition:all 0.2s;
+    font-family:'DM Sans',sans-serif;}
+  .btn-del:hover{background:rgba(248,113,113,0.2);}
+
+  /* RESET SECTION */
+  .danger-zone{background:rgba(248,113,113,0.05);border:1px solid rgba(248,113,113,0.2);
+    border-radius:16px;padding:24px;margin-top:28px;}
+  .dz-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;
+    color:var(--red);margin-bottom:8px;}
+  .dz-desc{font-size:0.85rem;color:var(--muted);margin-bottom:16px;}
+  .dz-row{display:flex;gap:12px;align-items:center;}
+  .dz-input{padding:10px 14px;background:var(--bg);border:1px solid var(--border);
+    border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;
+    outline:none;width:260px;transition:border-color 0.2s;}
+  .dz-input:focus{border-color:var(--red);}
+  .btn-reset{padding:10px 20px;background:linear-gradient(135deg,#ef4444,#b91c1c);
+    border:none;border-radius:9px;color:#fff;font-family:'Bebas Neue',sans-serif;
+    font-size:1rem;letter-spacing:1px;cursor:pointer;opacity:0.4;pointer-events:none;transition:opacity 0.2s;}
+  .btn-reset.active{opacity:1;pointer-events:all;}
+
+  /* CONFIRM MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;z-index:200;
+    opacity:0;pointer-events:none;transition:opacity 0.2s;}
+  .overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:2px solid rgba(248,113,113,0.4);
+    border-radius:20px;padding:36px;width:380px;text-align:center;}
+  .modal-icon{font-size:3rem;margin-bottom:12px;}
+  .modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;
+    color:var(--red);margin-bottom:8px;}
+  .modal-sub{font-size:0.85rem;color:var(--muted);margin-bottom:24px;line-height:1.5;}
+  .modal-btns{display:flex;gap:10px;}
+  .btn-cancel{flex:1;padding:12px;background:var(--bg);border:1px solid var(--border);
+    border-radius:10px;color:var(--muted);font-family:'DM Sans',sans-serif;cursor:pointer;}
+  .btn-confirm{flex:1;padding:12px;background:linear-gradient(135deg,#ef4444,#b91c1c);
+    border:none;border-radius:10px;color:#fff;font-family:'Bebas Neue',sans-serif;
+    font-size:1rem;letter-spacing:1px;cursor:pointer;}
+
+  .toast{position:fixed;bottom:26px;right:26px;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;padding:13px 18px;
+    font-size:0.86rem;z-index:400;transform:translateY(100px);opacity:0;transition:all 0.3s;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast-title{font-weight:600;margin-bottom:2px;}
+  .toast.s .toast-title{color:var(--green);}
+  .toast.e .toast-title{color:var(--red);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">DoDay</div>
+  <div class="nav-right">
+    <a href="/dashboard" class="nav-link">← Dashboard</a>
+    <a href="/logout" class="nav-link">Sign out</a>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <div class="page-title">Admin Panel</div>
+    <div class="founder-badge">👑 Founder Access</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-val">{{ users|length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Points (all)</div>
+      <div class="stat-val">{{ users | sum(attribute='total_points') }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Habits</div>
+      <div class="stat-val">{{ users | sum(attribute='habit_count') }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Registered</div>
+      <div class="stat-val">{{ users|length + 1 }}</div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-head">
+      <div>Rank</div><div>User</div><div>Points</div><div>Password Hash</div>
+      <div>Habits</div><div>Badges</div><div>Actions</div>
+    </div>
+    {% for u in users %}
+    <div class="table-row">
+      <div class="rank-num">#{{ u.rank }}</div>
+      <div class="user-cell">
+        <div class="u-avatar" style="background-color:{{ u.avatar_color or '#2a2a3a' }}">
+          {{ u.avatar_emoji or u.username[0].upper() }}
+        </div>
+        <div>
+          <div class="u-name">{{ u.username }}</div>
+          <div class="u-joined">since {{ u.created_at[:10] }}</div>
+        </div>
+      </div>
+      <div class="pts-cell">{{ u.total_points }}</div>
+      <div class="pwd-cell" onclick="copyHash(this, '{{ u.password_hash }}')"
+           title="Click to copy full hash">{{ u.password_hash[:12] }}…</div>
+      <div class="habits-cell">{{ u.habit_count }}</div>
+      <div class="badges-cell">—</div>
+      <div class="actions-cell">
+        <a href="/admin/user/{{ u.id }}" class="btn-manage">Manage</a>
+        <button class="btn-del" onclick="deleteUser({{ u.id }}, '{{ u.username }}')">✕</button>
+      </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--muted)">No users yet.</div>
+    {% endfor %}
+  </div>
+
+  <!-- DANGER ZONE -->
+  <div class="danger-zone">
+    <div class="dz-title">⚠ Danger Zone — Reset Database</div>
+    <div class="dz-desc">Wipes all users, habits, streaks, badges and check-ins. Your Founder account is preserved.</div>
+    <div class="dz-row">
+      <input class="dz-input" type="text" id="resetInput" placeholder="Type: RESET EVERYTHING"
+             oninput="checkReset(this.value)">
+      <button class="btn-reset" id="resetBtn" onclick="openResetModal()">Reset Everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM RESET MODAL -->
+<div class="overlay" id="resetOverlay">
+  <div class="modal">
+    <div class="modal-icon">💣</div>
+    <div class="modal-title">Final Warning</div>
+    <div class="modal-sub">This will permanently delete every user, habit, streak, badge and check-in. Your account stays. No undo.</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="document.getElementById('resetOverlay').classList.remove('open')">Cancel</button>
+      <button class="btn-confirm" onclick="doReset()">Wipe it all</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE USER MODAL -->
+<div class="overlay" id="delOverlay">
+  <div class="modal">
+    <div class="modal-icon">🗑</div>
+    <div class="modal-title">Delete User</div>
+    <div class="modal-sub" id="delModalSub">Are you sure?</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="document.getElementById('delOverlay').classList.remove('open')">Cancel</button>
+      <button class="btn-confirm" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-title" id="tTitle"></div><div id="tMsg"></div></div>
+
+<script>
+let pendingDeleteId = null;
+
+function checkReset(v) {
+  document.getElementById('resetBtn').classList.toggle('active', v === 'RESET EVERYTHING');
+}
+function openResetModal() { document.getElementById('resetOverlay').classList.add('open'); }
+async function doReset() {
+  document.getElementById('resetOverlay').classList.remove('open');
+  const r = await fetch('/admin/reset', {method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({confirm:'RESET EVERYTHING'})});
+  const d = await r.json();
+  if (d.success) { showToast('s','Done','All data wiped. Redirecting...'); setTimeout(()=>window.location.href='/login',2000); }
+  else showToast('e','Error',d.error);
+}
+
+function deleteUser(id, name) {
+  pendingDeleteId = id;
+  document.getElementById('delModalSub').textContent = `Delete "${name}"? All their data will be permanently removed.`;
+  document.getElementById('delOverlay').classList.add('open');
+}
+async function confirmDelete() {
+  document.getElementById('delOverlay').classList.remove('open');
+  const r = await fetch(`/admin/api/user/${pendingDeleteId}`, {method:'DELETE'});
+  const d = await r.json();
+  if (d.success) { showToast('s','Deleted','User removed'); setTimeout(()=>location.reload(),1200); }
+  else showToast('e','Error',d.error);
+}
+
+function copyHash(el, hash) {
+  navigator.clipboard.writeText(hash).then(()=>showToast('s','Copied','Password hash copied'));
+}
+
+function showToast(type, title, msg) {
+  const t = document.getElementById('toast');
+  t.className = `toast ${type}`;
+  document.getElementById('tTitle').textContent = title;
+  document.getElementById('tMsg').textContent = msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
